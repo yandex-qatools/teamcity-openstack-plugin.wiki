@@ -2,8 +2,8 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 
 ## Openstack platform creation
 
-# On Amazon AWS, create a *Ubuntu ~t2.large* instance.
-# Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it
+1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
+1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it
 
 ## Openstack platform configuration
 
