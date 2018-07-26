@@ -19,6 +19,7 @@ curl --request POST --include --header "Content-Type: application/json" \
 
 On Openstack dasboard:
 1. Create a keypair (ex: **demo**) to use in tests files
+2. Allocate some *floating ip* to the project (required for some unit test and good code coverage)
 
 ## Tests files content
 
