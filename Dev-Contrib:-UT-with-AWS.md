@@ -30,7 +30,7 @@ Create tests files in directory `cloud-openstack-server/src/test/resources` (*th
 test.url=https://theAwsURL/identity/v3
 test.identity=default:demo:default:demo
 test.password=theAdminOrDemoPassword
-test.region=region1
+test.region=RegionOne
 ```
 
 **test.v3.yml**
@@ -49,7 +49,7 @@ openstack-test-teamcity-plugin:
 test.url=https://theAwsURL/identity/v2.0
 test.identity=default:demo:default:demo
 test.password=theAdminOrDemoPassword
-test.region=region1
+test.region=RegionOne
 ```
 
 **test.v2.yml**
