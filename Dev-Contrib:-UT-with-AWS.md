@@ -26,7 +26,7 @@ Create tests files in directory `cloud-openstack-server/src/test/resources` (*th
 
 **test.v3.properties**:
 ```
-test.url=https://theAwsURL/v3
+test.url=https://theAwsURL/identity/v3
 test.identity=default:demo:default:demo
 test.password=theAdminOrDemoPassword
 test.region=region1
@@ -45,7 +45,7 @@ openstack-test-teamcity-plugin:
 
 **test.v2.properties**:
 ```
-test.url=https://theAwsURL/v2.0
+test.url=https://theAwsURL/identity/v2.0
 test.identity=default:demo:default:demo
 test.password=theAdminOrDemoPassword
 test.region=region1
