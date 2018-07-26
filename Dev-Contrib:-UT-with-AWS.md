@@ -17,4 +17,46 @@ curl --request POST --include --header "Content-Type: application/json" \
 ```
 ## Openstack platform configuration
 
-TODO: Floating ip creation.
+On Openstack dasboard:
+1. Create a keypair (ex: **demo**) to use in tests files
+
+## Tests files content
+
+Create tests files in directory `cloud-openstack-server/src/test/resources` (*theAwsURL* & *theAdminOrDemoPassword* should be updated).
+
+**test.v3.properties**:
+```
+test.url=https://theAwsURL/v3
+test.identity=default:demo:default:demo
+test.password=theAdminOrDemoPassword
+test.region=region1
+```
+
+**test.v3.yml**
+```
+openstack-test-teamcity-plugin:
+  image: cirros-0.3.5-x86_64-disk
+  flavor: m1.tiny
+  network: private
+  security_group: default
+  key_pair: demo
+  auto_floating_ip: true
+```
+
+**test.v2.properties**:
+```
+test.url=https://theAwsURL/v2.0
+test.identity=default:demo:default:demo
+test.password=theAdminOrDemoPassword
+test.region=region1
+```
+
+**test.v2.yml**
+```
+openstack-test-teamcity-plugin:
+  image: cirros-0.3.5-x86_64-disk
+  flavor: m1.tiny
+  network: private
+  security_group: default
+  key_pair: demo
+```
