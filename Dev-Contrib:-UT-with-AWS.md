@@ -6,30 +6,49 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack network API)
 
-Check if all is OK by retrieve a token through API using *demo* user (*theAwsInstanceUrl* & *theAdminPassword* to update): 
+Check if all is OK by retrieve a token through API using *demo* user (*AWS URL* & *admin password* should be updated): 
 
 ```
 curl --request POST --include --header "Content-Type: application/json" \
-     --data '{"auth":{"identity":{"methods":["password"],"password":{"user":{"name":"demo","domain":{"name":"default"},"password":"theAdminPassword"}}},"scope":{"project":{"name":"demo","domain":{"name":"default"}}}}}' \
-     https://theAwsInstanceUrl/identity/v3/auth/tokens
+     --data '{"auth":{"identity":{"methods":["password"],"password":{"user":{"name":"demo","domain":{"name":"default"},"password":"secret"}}},"scope":{"project":{"name":"demo","domain":{"name":"default"}}}}}' \
+     http://ec2-x.y.y.region.compute.amazonaws.com/identity/v3/auth/tokens
 
 --> HTTP/1.1 201 Created
 ```
 ## Openstack platform configuration
 
+### Public API access
+
+By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron URL service API should be updated with AWS public URL. 
+
+Connect on Openstack instance though SSH and execute (*AWS URL* & *admin password* should be updated):
+```
+export OS_IDENTITY_API_VERSION=3
+export OS_AUTH_URL=http://localhost/identity/v3
+export OS_DEFAULT_DOMAIN=default
+export OS_USERNAME=admin
+export OS_PASSWORD=secret
+export OS_PROJECT_NAME=admin
+
+$ NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
+$ openstack endpoint set --url "http://ec2-x.y.y.region.compute.amazonaws.com:9696/" $NEUTRON_ID
+```
+
+### Test datas
+
 On Openstack dasboard:
 1. Create a keypair (ex: **demo**) to use in tests files
 2. Allocate some *floating ip* to the project (required for some unit test and good code coverage)
 
-## Tests files content
+## TeamCity Openstack plugin tests files content
 
-Create tests files in directory `cloud-openstack-server/src/test/resources` (*theAwsURL* & *theAdminOrDemoPassword* should be updated).
+In TeamCity Openstack plugin source code, create tests files in directory `cloud-openstack-server/src/test/resources` (*AWS URL* & *admin password* should be updated).
 
 **test.v3.properties**:
 ```
-test.url=https://theAwsURL/identity/v3
+test.url=httphttps://ec2-x.y.y.region.compute.amazonaws.com/identity/v3
 test.identity=default:demo:default:demo
-test.password=theAdminOrDemoPassword
+test.password=secret
 test.region=RegionOne
 ```
 
@@ -46,9 +65,9 @@ openstack-test-teamcity-plugin:
 
 **test.v2.properties**:
 ```
-test.url=https://theAwsURL/identity/v2.0
+test.url=https://ec2-x.y.y.region.compute.amazonaws.com/identity/v2.0
 test.identity=default:demo:default:demo
-test.password=theAdminOrDemoPassword
+test.password=secret
 test.region=RegionOne
 ```
 
