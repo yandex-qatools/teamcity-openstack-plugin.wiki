@@ -4,7 +4,7 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 
 1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
-1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack network API)
+1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
 
 Check if all is OK by retrieve a token through API using *demo* user (*AWS URL* & *admin password* should be updated): 
 
@@ -30,8 +30,8 @@ export OS_USERNAME=admin
 export OS_PASSWORD=secret
 export OS_PROJECT_NAME=admin
 
-$ NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
-$ openstack endpoint set --url "http://ec2-x.y.y.region.compute.amazonaws.com:9696/" $NEUTRON_ID
+NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://ec2-x.y.y.region.compute.amazonaws.com:9696/" $NEUTRON_ID
 ```
 
 ### Test datas
