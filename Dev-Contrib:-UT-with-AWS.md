@@ -19,19 +19,24 @@ curl --request POST --include --header "Content-Type: application/json" \
 
 ### Public API access
 
-By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron URL service API should be updated with AWS public URL. 
+By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron & Nova URLs service API should be updated with AWS public URL. 
 
 Connect on Openstack instance though SSH and execute (*AWS URL* & *admin password* should be updated):
 ```
+export AWS_URL=ec2-x.y.y.region.compute.amazonaws.com
+export OS_PASSWORD=secret
+
 export OS_IDENTITY_API_VERSION=3
 export OS_AUTH_URL=http://localhost/identity/v3
 export OS_DEFAULT_DOMAIN=default
 export OS_USERNAME=admin
-export OS_PASSWORD=secret
 export OS_PROJECT_NAME=admin
 
 NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
-openstack endpoint set --url "http://ec2-x.y.y.region.compute.amazonaws.com:9696/" $NEUTRON_ID
+openstack endpoint set --url "http://$AWS_URL:9696/" $NEUTRON_ID
+
+NOVA_ID=`openstack endpoint list | grep nova | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
 ```
 
 ### Test datas
