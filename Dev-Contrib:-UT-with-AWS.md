@@ -35,7 +35,7 @@ export OS_PROJECT_NAME=admin
 NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL:9696/" $NEUTRON_ID
 
-NOVA_ID=`openstack endpoint list | grep nova | cut -d "|" -f 2 | xargs`
+NOVA_ID=`openstack endpoint list | grep nova | grep -v nova_legacy | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
 ```
 
