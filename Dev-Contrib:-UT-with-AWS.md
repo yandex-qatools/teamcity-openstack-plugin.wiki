@@ -54,10 +54,6 @@ echo "Updating keystone URL (public)"
 KEYSTONE_PUBLIC_ID=`openstack endpoint list | grep keystone | grep public | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL/identity" $KEYSTONE_PUBLIC_ID
 
-echo "Updating keystone URL (admin)"
-KEYSTONE_ADMIN_ID=`openstack endpoint list | grep keystone | grep admin | cut -d "|" -f 2 | xargs`
-openstack endpoint set --url "http://$AWS_URL/identity" $KEYSTONE_ADMIN_ID
-
 echo "Updating neutron URL"
 NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL:9696/" $NEUTRON_ID
