@@ -62,7 +62,7 @@ openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
 exit 0
 ```
 
-Atdd right execution and execution at startup:
+Add permissions and execution at startup:
 ```
 sudo chmod 755 /etc/init.d/devstack-service-urls-update
 sudo update-rc.d devstack-service-urls-update defaults
