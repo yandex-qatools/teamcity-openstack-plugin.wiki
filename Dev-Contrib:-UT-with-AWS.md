@@ -2,6 +2,8 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 
 ## Openstack platform creation
 
+### DevStack installation
+
 1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
@@ -15,29 +17,63 @@ curl --request POST --include --header "Content-Type: application/json" \
 
 --> HTTP/1.1 201 Created
 ```
-## Openstack platform configuration
 
 ### Public API access
 
-By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron & Nova URLs service API should be updated with AWS public URL. 
+By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron & Nova URLs service API should be updated with AWS public URL. The most simple way is toto that at startup.
 
-Connect on Openstack instance though SSH and execute (*AWS URL* & *admin password* should be updated):
+Create the script `sudo vi /etc/init.d/devstack-service-urls-update` with:
 ```
-export AWS_URL=ec2-x.y.y.region.compute.amazonaws.com
-export OS_PASSWORD=secret
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          Openstack DevStack service URLs update
+# Required-Start:    $remote_fs $syslog $devstack
+# Required-Stop:     $remote_fs $syslog
+# Default-Start:     2 3 4 5
+# Default-Stop:
+# Short-Description: Update Openstack DevStack URLs service at boot time
+# Description:       Cf upper.
+### END INIT INFO
 
+export AWS_URL=$(curl --silent http://169.254.169.254/latest/meta-data/public-hostname)
+echo "Current AWS URL: $AWS_URL"
+export OS_PASSWORD=$(cat /opt/stack/devstack/local.conf | grep "^ADMIN_PASSWORD=" | cut -d "=" -f 2)
 export OS_IDENTITY_API_VERSION=3
 export OS_AUTH_URL=http://localhost/identity/v3
 export OS_DEFAULT_DOMAIN=default
 export OS_USERNAME=admin
 export OS_PROJECT_NAME=admin
 
+echo "Waiting Openstack DevStack Keystone available ..."
+until $(curl --output /dev/null --silent --head --fail $OS_AUTH_URL); do
+    printf '.'
+    sleep 5
+done
+
+echo "Updating keystone URL"
+KEYSTONE_ID=`openstack endpoint list | grep keystone | grep public | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/identity" $KEYSTONE_ID
+
+echo "Updating neutron URL"
 NEUTRON_ID=`openstack endpoint list | grep neutron | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL:9696/" $NEUTRON_ID
 
+echo "Updating nova URL"
 NOVA_ID=`openstack endpoint list | grep nova | grep -v nova_legacy | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
+
+exit 0
 ```
+
+Atdd right execution and execution at startup:
+```
+sudo chmod 755 /etc/init.d/devstack-service-urls-update
+sudo update-rc.d devstack-service-urls-update defaults
+```
+
+Execute the script, or reboot to verify.
+
+## Openstack platform configuration
 
 ### Test datas
 
