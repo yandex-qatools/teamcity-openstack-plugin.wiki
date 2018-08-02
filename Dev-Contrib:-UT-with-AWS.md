@@ -5,7 +5,7 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 ### DevStack installation
 
 1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
-1. Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link) - Create a volume (~10Go) in same AWS instance's region and link them (AWS instance & volume)
+1. Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link) - Create an external volume (~10Go) in same AWS instance's region and link them (AWS instance & volume)
 1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 
@@ -73,32 +73,12 @@ Execute the script, or reboot to verify.
 
 ## Openstack platform configuration
 
-### Cinder volume
-
-Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link)
-
-You should link cinder volume group to the physical disk:
-```
-# Check that AWS volume has 'xvdf' name
-lsblk
-
-# Create physical volume
-sudo pvcreate /dev/xvdf
-
-# Link physical volume to cinder volume group
-ID=$(cat /etc/cinder/cinder.conf | grep volume_group | cut -d " " -f 3)
-echo $ID
-sudo vgcreate $ID /dev/xvdf
-
-# Verify cinder driver correctly linked to volume
-sudo vgs
-```
-
 ### Test datas
 
-On Openstack dasboard:
+On Openstack dasboard (with user **demo** and in **demo** project):
 1. Create a keypair (ex: **demo**) to use in tests files
-2. Allocate some *floating ip* to the project (required for some unit test and good code coverage)
+1. Allocate some *floating ip* to the project (required for some unit test and good code coverage)
+1. Create a volume **demo** (~1Go)
 
 These tasks could be done by script on DevStack host:
 ```
@@ -118,7 +98,7 @@ if [ $? -eq 1 ]; then
   echo "Creating keypair $KEY_PAIR_NAME"
   openstack keypair create $KEY_PAIR_NAME
 else
-  echo "Keypair $KEY_PAIR_NAME is exist, cancel creation"
+  echo "Keypair $KEY_PAIR_NAME exists, cancel creation"
 fi
 
 export FLOATING_IP_NUMBER=5
@@ -126,6 +106,16 @@ echo "Floating IP check/creation..."
 while [ $(openstack floating ip list | grep -v "ID" | grep -v "\-\-\-\-\-" | wc -l) -lt $FLOATING_IP_NUMBER ]; do 
   openstack floating ip create public
 done
+
+export VOLUME_NAME=demo
+echo "Volume check/creation..."
+openstack volume list | grep $VOLUME_NAME
+if [ $? -eq 1 ]; then
+  echo "Creating volume $VOLUME_NAME"
+  openstack volume create --size 1 $VOLUME_NAME
+else
+  echo "Volume $VOLUME_NAME exists, cancel creation"
+fi
 ```
 
 ## TeamCity Openstack plugin tests files content
