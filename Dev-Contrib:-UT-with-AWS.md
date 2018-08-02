@@ -7,6 +7,7 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
+1. Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link) - Create a volume (~10Go) in same AWS region of instance and them
 
 Check if all is OK by retrieve a token through API using *demo* user (*AWS URL* & *admin password* should be updated): 
 
@@ -71,6 +72,27 @@ sudo update-rc.d devstack-service-urls-update defaults
 Execute the script, or reboot to verify.
 
 ## Openstack platform configuration
+
+### Cinder volume
+
+Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link)
+
+You should link cinder volume group to the physical disk:
+```
+# Check that AWS volume has 'xvdf' name
+lsblk
+
+# Create physical volume
+sudo pvcreate /dev/xvdf
+
+# Link physical volume to cinder volume group
+ID=$(cat /etc/cinder/cinder.conf | grep volume_group | cut -d " " -f 3)
+echo $ID
+sudo vgcreate $ID /dev/xvdf
+
+# Verify cinder driver correctly linked to volume
+sudo vgs
+```
 
 ### Test datas
 
