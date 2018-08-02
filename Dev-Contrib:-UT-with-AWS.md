@@ -78,6 +78,34 @@ On Openstack dasboard:
 1. Create a keypair (ex: **demo**) to use in tests files
 2. Allocate some *floating ip* to the project (required for some unit test and good code coverage)
 
+These tasks could be done by script on DevStack host:
+```
+#!/bin/sh
+
+export OS_PASSWORD=$(cat /opt/stack/devstack/local.conf | grep "^ADMIN_PASSWORD=" | cut -d "=" -f 2)
+export OS_IDENTITY_API_VERSION=3
+export OS_AUTH_URL=http://localhost/identity/v3
+export OS_DEFAULT_DOMAIN=default
+export OS_USERNAME=demo
+export OS_PROJECT_NAME=demo
+
+export KEY_PAIR_NAME=demo
+echo "KeyPair check/creation..."
+openstack keypair list | grep $KEY_PAIR_NAME
+if [ $? -eq 1 ]; then
+  echo "Creating keypair $KEY_PAIR_NAME"
+  openstack keypair create $KEY_PAIR_NAME
+else
+  echo "Keypair $KEY_PAIR_NAME is exist, cancel creation"
+fi
+
+export FLOATING_IP_NUMBER=5
+echo "Floating IP check/creation..."
+while [ $(openstack floating ip list | grep -v "ID" | grep -v "\-\-\-\-\-" | wc -l) -lt $FLOATING_IP_NUMBER ]; do 
+  openstack floating ip create public
+done
+```
+
 ## TeamCity Openstack plugin tests files content
 
 In TeamCity Openstack plugin source code, create tests files in directory `cloud-openstack-server/src/test/resources` (*AWS URL* & *admin password* should be updated).
