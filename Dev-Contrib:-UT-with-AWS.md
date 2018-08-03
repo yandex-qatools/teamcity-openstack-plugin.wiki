@@ -5,7 +5,7 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 ### DevStack installation
 
 1. On Amazon AWS, create a *Ubuntu ~t2.large* instance.
-1. Optional - For working on [#15](https://github.com/yandex-qatools/teamcity-openstack-plugin/issues/15) (cinder volume link) - Create an external volume (~10Go) in same AWS instance's region and link them (AWS instance & volume)
+1. Create an external volume (~5Go) in same AWS instance's region and link them (AWS instance & volume)
 1. Update *Security group* of instance to authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
 1. Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on it, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 
@@ -139,6 +139,7 @@ openstack-test-teamcity-plugin:
   security_group: default
   key_pair: demo
   auto_floating_ip: true
+  volume: test-volume,/dev/vdc
 ```
 
 **test.v2.properties**:
