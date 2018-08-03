@@ -60,6 +60,10 @@ echo "Updating nova URL"
 NOVA_ID=`openstack endpoint list | grep nova | grep -v nova_legacy | cut -d "|" -f 2 | xargs`
 openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
 
+echo "Updating cinder v1 URL"
+CINDER_ID=`openstack endpoint list | grep cinder | grep -v cinderv | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/volume/v1/\$(project_id)s" $CINDER_ID
+
 exit 0
 ```
 
