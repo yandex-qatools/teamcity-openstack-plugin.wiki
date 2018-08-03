@@ -61,8 +61,16 @@ NOVA_ID=`openstack endpoint list | grep nova | grep -v nova_legacy | cut -d "|" 
 openstack endpoint set --url "http://$AWS_URL/compute/v2.1" $NOVA_ID
 
 echo "Updating cinder v1 URL"
-CINDER_ID=`openstack endpoint list | grep cinder | grep -v cinderv | cut -d "|" -f 2 | xargs`
-openstack endpoint set --url "http://$AWS_URL/volume/v1/\$(project_id)s" $CINDER_ID
+CINDER_V1_ID=`openstack endpoint list | grep cinder | grep -v cinderv | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/volume/v1/\$(project_id)s" $CINDER_V1_ID
+
+echo "Updating cinder v2 URL"
+CINDER_V2_ID=`openstack endpoint list | grep cinderv2 | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/volume/v2/\$(project_id)s" $CINDER_V2_ID
+
+echo "Updating cinder v3 URL"
+CINDER_V3_ID=`openstack endpoint list | grep cinderv3 | cut -d "|" -f 2 | xargs`
+openstack endpoint set --url "http://$AWS_URL/volume/v3/\$(project_id)s" $CINDER_V3_ID
 
 exit 0
 ```
