@@ -138,7 +138,7 @@ In TeamCity Openstack plugin source code, create tests files in directory `cloud
 
 **test.v3.properties**:
 ```
-test.url=httphttps://ec2-x.y.y.region.compute.amazonaws.com/identity/v3
+test.url=https://ec2-x.y.y.region.compute.amazonaws.com/identity/v3
 test.identity=default:demo:default:demo
 test.password=secret
 test.region=RegionOne
