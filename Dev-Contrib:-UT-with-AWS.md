@@ -23,7 +23,7 @@ curl --request POST --include --header "Content-Type: application/json" \
 
 ### Public API access
 
-By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron & Nova URLs service API should be updated with AWS public URL. The most simple way is toto that at startup.
+By default, Openstack devstack is using eth0 ip for services URL. So this AWS private ip is in response of keystone-identity API ... and not accessible publicly. Neutron & Nova URLs service API should be updated with AWS public URL. The most simple way is todo that at startup.
 
 Create the script `sudo vi /etc/init.d/devstack-service-urls-update` with:
 ```
