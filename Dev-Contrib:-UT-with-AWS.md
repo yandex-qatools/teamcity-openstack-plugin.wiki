@@ -7,7 +7,7 @@ Unit Tests execution requires an Openstack endpoint platform ; Tips with Amazon 
 On Amazon AWS create on some region:
 1. A **Security group** and authorize port HTTP **80** (Openstack main endpoint) and **9696** (Openstack neutron network API)
 1. A **Ubuntu 16.04 ~t2.large** instance with a **>10Go volume**, linked to this **security group**
-1. (A **Balise** with `scheduler:ec2-startstop=none;2300;utc;all` could be added to be sure to stop this instance every day)
+1. (A **Balise/Tag** to be sure to stop this instance every day, because cost is ~80$/month otherwise ; like `scheduler:ec2-startstop = none;2300;utc;all` with [ec2-scheduler](https://github.com/amazon-archives/ec2-scheduler) cloud formation template)
 
 Install Openstack [DevStack](https://docs.openstack.org/devstack/latest/) on this instance, using **pike** version (the last with keystone identity v2) ; add `-b stable/pike` at end of `git clone` command)
 
